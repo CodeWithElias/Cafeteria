@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Crear Pedido - Cafetería{% endblock %}
+
+{% block content %}
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-success{% endif %} mb-4">
+                <i class="fas fa-{% if message.tags == 'danger' %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="slide-in-up" style="max-width: 800px; margin: 0 auto;">
+        <!-- Encabezado -->
+        <div class="card mb-6">
+            <h2 style="margin-bottom: 0.25rem;">
+                <i class="fas fa-plus-circle" style="color: var(--accent-cyan); margin-right: 0.5rem;"></i>Crear Nuevo Pedido
+            </h2>
+            <p style="color: var(--text-muted); margin: 0;">Selecciona el cliente para iniciar un nuevo pedido</p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <label for="cliente" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-secondary); font-size: 0.9rem;">
+                        <i class="fas fa-user" style="color: var(--accent-cyan); margin-right: 0.4rem;"></i>Cliente
+                    </label>
+                    
+                    {% if clientes %}
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                            <select name="cliente" id="cliente" required style="flex: 1; min-width: 200px;">
+                                <option value="">-- Selecciona un cliente --</option>
+                                {% for cliente in clientes %}
+                                    <option value="{{ cliente.id_cliente }}">
+                                        {{ cliente.nombre }} ({{ cliente.ci_o_nit }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button type="button" onclick="abrirModalCliente()" class="btn btn-secondary">
+                                <i class="fas fa-plus"></i> Nuevo
+                            </button>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem;">
+                            Total de clientes registrados: <strong>{{ clientes|length }}</strong>
+                        </p>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            No hay clientes registrados. Crea uno para continuar.
+                        </div>
+                        <button type="button" onclick="abrirModalCliente()" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                            <i class="fas fa-plus-circle"></i> Crear Nuevo Cliente
+                        </button>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button type="submit" id="btnContinuar" class="btn btn-primary" style="flex: 1; min-width: 160px;" disabled>
+                        <i class="fas fa-arrow-right"></i> Continuar con el Pedido
+                    </button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline" style="flex: 1; min-width: 160px; text-align: center;">
+                        <i class="fas fa-times"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Info cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div class="card">
+                <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem;">
+                    <i class="fas fa-lightbulb" style="color: var(--warning); margin-right: 0.4rem;"></i>Consejos
+                </h4>
+                <ul style="color: var(--text-secondary); font-size: 0.85rem; padding-left: 1.25rem; margin: 0;">
+                    <li style="margin-bottom: 0.35rem;">Crea clientes rápidamente con el botón +</li>
+                    <li style="margin-bottom: 0.35rem;">Selecciona el cliente de la lista</li>
+                    <li>Luego agrega los productos</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem;">
+                    <i class="fas fa-info-circle" style="color: var(--accent-cyan); margin-right: 0.4rem;"></i>Información
+                </h4>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin: 0;">
+                    Los clientes se guardan automáticamente. Puedes agregar más clientes en cualquier momento desde el formulario.
+                </p>
+            </div>
+    </div>
+
+    <!-- Modal para crear cliente -->
+    <div id="modalCliente" class="hidden" style="position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); backdrop-filter: blur(8px); z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus" style="color: var(--accent-cyan);"></i> Nuevo Cliente</h3>
+                <button type="button" onclick="cerrarModalCliente()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.25rem; cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="formCliente" class="modal-body">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label for="clienteNombre" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500;">
+                        <i class="fas fa-user" style="color: var(--accent-cyan); margin-right: 0.3rem;"></i>Nombre del Cliente
+                    </label>
+                    <input type="text" id="clienteNombre" name="nombre" required placeholder="Juan Pérez" class="form-control">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label for="clienteCI" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500;">
+                        <i class="fas fa-id-card" style="color: var(--accent-cyan); margin-right: 0.3rem;"></i>CI o NIT
+                    </label>
+                    <input type="text" id="clienteCI" name="ci_o_nit" required placeholder="1234567" class="form-control">
+                </div>
+                <div id="mensajeModal" class="hidden" style="margin-bottom: 1rem;"></div>
+                <div class="modal-footer">
+                    <button type="button" onclick="cerrarModalCliente()" class="btn btn-outline">Cancelar</button>
+                    <button type="button" onclick="guardarCliente()" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    <script>
+        const modal = document.getElementById('modalCliente');
+        const selectCliente = document.getElementById('cliente');
+        const btnContinuar = document.getElementById('btnContinuar');
+
+        function abrirModalCliente() {
+            modal.classList.remove('hidden');
+            document.getElementById('clienteNombre').focus();
+            limpiarMensaje();
+        }
+
+        function cerrarModalCliente() {
+            modal.classList.add('hidden');
+            document.getElementById('formCliente').reset();
+            limpiarMensaje();
+        }
+
+        function limpiarMensaje() {
+            const mensajeDiv = document.getElementById('mensajeModal');
+            mensajeDiv.classList.add('hidden');
+            mensajeDiv.textContent = '';
+            mensajeDiv.style.cssText = '';
+        }
+
+        function guardarCliente() {
+            const nombre = document.getElementById('clienteNombre').value.trim();
+            const ci_o_nit = document.getElementById('clienteCI').value.trim();
+            const mensajeDiv = document.getElementById('mensajeModal');
+
+            if (!nombre || !ci_o_nit) {
+                mensajeDiv.textContent = '⚠️ Por favor completa todos los campos';
+                mensajeDiv.style.cssText = 'background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(245, 158, 11, 0.3);';
+                mensajeDiv.classList.remove('hidden');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('nombre', nombre);
+            formData.append('ci_o_nit', ci_o_nit);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+            mensajeDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Agregando cliente...';
+            mensajeDiv.style.cssText = 'background: rgba(59, 130, 246, 0.15); color: #60a5fa; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(59, 130, 246, 0.3);';
+            mensajeDiv.classList.remove('hidden');
+
+            fetch('{% url "crear_cliente" %}', {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => {
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Respuesta no es JSON: ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    mensajeDiv.innerHTML = '<i class="fas fa-check-circle"></i> ' + data.mensaje;
+                    mensajeDiv.style.cssText = 'background: rgba(34, 197, 94, 0.15); color: #4ade80; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(34, 197, 94, 0.3);';
+
+                    const opcion = document.createElement('option');
+                    opcion.value = data.cliente_id;
+                    opcion.textContent = data.cliente_nombre + ' (' + ci_o_nit + ')';
+                    selectCliente.appendChild(opcion);
+                    selectCliente.value = data.cliente_id;
+
+                    document.getElementById('formCliente').reset();
+
+                    setTimeout(() => { cerrarModalCliente(); }, 1500);
+                } else {
+                    mensajeDiv.textContent = '❌ ' + (data.error || 'Error desconocido');
+                    mensajeDiv.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(239, 68, 68, 0.3);';
+                }
+            })
+            .catch(error => {
+                mensajeDiv.textContent = '❌ Error: ' + (error.message || 'Error al crear el cliente');
+                mensajeDiv.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(239, 68, 68, 0.3);';
+            });
+        }
+
+        selectCliente.addEventListener('change', function() {
+            btnContinuar.disabled = !this.value;
+        });
+        btnContinuar.disabled = !selectCliente.value;
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') cerrarModalCliente();
+        });
+    </script>
+{% endblock %}

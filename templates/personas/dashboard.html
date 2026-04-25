@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Cafetería{% endblock %}
+
+{% block extra_css %}
+<style>
+    .welcome-card {
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(217, 70, 239, 0.1));
+        border: 1px solid rgba(6, 182, 212, 0.2);
+    }
+    .action-tile {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-xl);
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: block;
+    }
+    .action-tile:hover {
+        transform: translateY(-5px);
+        border-color: rgba(6, 182, 212, 0.3);
+        box-shadow: 0 15px 35px rgba(6, 182, 212, 0.12);
+    }
+    .action-tile i {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+    .action-tile.cyan i { color: var(--accent-cyan); filter: drop-shadow(0 0 10px var(--accent-cyan-glow)); }
+    .action-tile.fuchsia i { color: var(--accent-fuchsia); filter: drop-shadow(0 0 10px var(--accent-fuchsia-glow)); }
+    .action-tile.green i { color: var(--success); filter: drop-shadow(0 0 10px rgba(34,197,94,0.3)); }
+    .action-tile.blue i { color: var(--info); filter: drop-shadow(0 0 10px rgba(59,130,246,0.3)); }
+    .action-tile p { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+    .action-tile h3 { margin: 0 0 0.5rem; font-size: 1.1rem; color: var(--text-primary); }
+    .quick-access {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-xl);
+        padding: 1.25rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .quick-access:hover {
+        transform: translateY(-3px);
+        border-color: rgba(6, 182, 212, 0.25);
+    }
+    .quick-access i { font-size: 1.5rem; }
+    .quick-access span { font-size: 0.8rem; font-weight: 500; color: var(--text-primary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="slide-in-up">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-success{% endif %} mb-4">
+                <i class="fas fa-{% if message.tags == 'danger' %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Encabezado de bienvenida -->
+    <div class="card welcome-card mb-6" style="padding: 2rem;">
+        <div class="d-flex align-items-center gap-4" style="flex-wrap: wrap;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-fuchsia)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);">
+                <i class="fas fa-smile text-white" style="font-size: 1.75rem;"></i>
+            </div>
+            <div>
+                <h2 style="margin-bottom: 0.25rem;">¡Hola, {{ user_nombre }}!</h2>
+                <p style="margin: 0; color: var(--text-secondary);">Estamos listos para servir el mejor café</p>
+            </div>
+    </div>
+
+    <!-- Panel de acciones principales -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+        <a href="{% url 'crear_pedido' %}" class="action-tile cyan">
+            <i class="fas fa-plus-circle"></i>
+            <h3>Crear Pedido</h3>
+            <p>Iniciar un nuevo pedido de cliente</p>
+        </a>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1.25rem; font-size: 1.1rem;">
+                <i class="fas fa-user" style="color: var(--accent-fuchsia); margin-right: 0.5rem;"></i>Tu Información
+            </h3>
+            <div style="display: grid; gap: 1rem;">
+                <div class="info-row">
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">Nombre</span>
+                    <p style="margin: 0; color: var(--text-primary); font-weight: 600;">{{ user_nombre }}</p>
+                </div>
+                <div style="height: 1px; background: var(--glass-border);"></div>
+                <div class="info-row">
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">Email</span>
+                    <p style="margin: 0; color: var(--text-primary); font-weight: 600; word-break: break-all;">{{ user_email }}</p>
+                </div>
+        </div>
+
+    <!-- Acceso rápido -->
+    <div class="card">
+        <h3 style="margin-bottom: 1.25rem; font-size: 1.1rem;">
+            <i class="fas fa-bolt" style="color: var(--warning); margin-right: 0.5rem;"></i>Acceso Rápido
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1rem;">
+            <a href="{% url 'crear_pedido' %}" class="quick-access cyan">
+                <i class="fas fa-shopping-cart" style="color: var(--accent-cyan);"></i>
+                <span>Nuevo Pedido</span>
+            </a>
+            <a href="{% url 'ver_ventas' %}" class="quick-access green">
+                <i class="fas fa-receipt" style="color: var(--success);"></i>
+                <span>Ver Ventas</span>
+            </a>
+            <a href="{% url 'dashboard' %}" class="quick-access blue">
+                <i class="fas fa-home" style="color: var(--info);"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="{% url 'logout' %}" class="quick-access" style="border-color: rgba(239, 68, 68, 0.2);">
+                <i class="fas fa-sign-out-alt" style="color: var(--danger);"></i>
+                <span>Salir</span>
+            </a>
+        </div>
+</div>
+{% endblock %}

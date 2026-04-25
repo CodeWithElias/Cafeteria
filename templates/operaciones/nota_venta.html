@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load math_tags %}
+
+{% block title %}Nota de Venta - Cafetería{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        body { background: white !important; }
+        .no-print { display: none !important; }
+        .ticket { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="slide-in-up" style="max-width: 700px; margin: 0 auto;">
+        <!-- Ticket -->
+        <div class="ticket card" style="padding: 0; overflow: hidden; border: 1px solid var(--glass-border);">
+            <!-- Encabezado decorativo -->
+            <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(217, 70, 239, 0.1)); padding: 2.5rem; text-align: center; border-bottom: 1px solid var(--glass-border);">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-fuchsia)); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem; box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);">
+                    <i class="fas fa-mug-hot" style="font-size: 2rem; color: white;"></i>
+                </div>
+                <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem; letter-spacing: 0.1em;">CAFETERÍA</h1>
+                <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">Un lugar especial para disfrutar del mejor café</p>
+            </div>
+
+            <!-- Número y fecha -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border); background: rgba(21, 30, 50, 0.5);">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; text-align: center;">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0 0 0.25rem;">NOTA DE VENTA</p>
+                        <p style="font-size: 1.5rem; font-weight: 700; margin: 0;">#{{ nota.id_nota }}</p>
+                    </div>
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0 0 0.25rem;">PEDIDO</p>
+                        <p style="font-size: 1.5rem; font-weight: 700; margin: 0; color: var(--accent-cyan);">#{{ pedido.id_pedido }}</p>
+                    </div>
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0 0 0.25rem;">FECHA</p>
+                        <p style="font-size: 1rem; font-weight: 600; margin: 0;">{{ nota.fecha|date:"d/m/Y" }}</p>
+                    </div>
+            </div>
+
+            <!-- Cliente y Vendedor -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border);">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div style="border-left: 3px solid var(--accent-cyan); padding-left: 1rem;">
+                        <p style="color: var(--text-muted); font-size: 0.75rem; font-weight: 600; margin: 0 0 0.25rem;">CLIENTE</p>
+                        <p style="font-size: 1.25rem; font-weight: 700; margin: 0;">{{ pedido.id_cliente.nombre }}</p>
+                        <p style="color: var(--text-muted); margin: 0.25rem 0 0; font-size: 0.85rem;">
+                            <i class="fas fa-id-card" style="margin-right: 0.25rem;"></i>CI/NIT: <strong>{{ pedido.id_cliente.ci_o_nit }}</strong>
+                        </p>
+                    </div>
+                    <div style="border-left: 3px solid var(--accent-fuchsia); padding-left: 1rem;">
+                        <p style="color: var(--text-muted); font-size: 0.75rem; font-weight: 600; margin: 0 0 0.25rem;">VENDEDOR</p>
+                        <p style="font-size: 1.25rem; font-weight: 700; margin: 0;">{{ pedido.id_empleado.nombre_empleado }}</p>
+                        <p style="color: var(--text-muted); margin: 0.25rem 0 0; font-size: 0.85rem;">
+                            <i class="fas fa-envelope" style="margin-right: 0.25rem;"></i>{{ pedido.id_empleado.email }}
+                        </p>
+                    </div>
+            </div>
+
+            <!-- Tabla de productos -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border);">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--glass-border);">
+                            <th style="text-align: left; padding: 0.75rem 0; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Producto</th>
+                            <th style="text-align: center; padding: 0.75rem 0; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Cant.</th>
+                            <th style="text-align: right; padding: 0.75rem 0; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">P.Unit</th>
+                            <th style="text-align: right; padding: 0.75rem 0; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for detalle in detalles %}
+                            <tr style="border-bottom: 1px solid var(--glass-border);">
+                                <td style="padding: 0.75rem 0;">
+                                    <p style="margin: 0; font-weight: 600;">{{ detalle.id_producto.nombre }}</p>
+                                    <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">{{ detalle.id_producto.id_categoria.nombre }}</p>
+                                </td>
+                                <td style="text-align: center; padding: 0.75rem 0; font-weight: 600;">{{ detalle.cantidad }}</td>
+                                <td style="text-align: right; padding: 0.75rem 0; font-weight: 600;">Bs {{ detalle.precio_unitario }}</td>
+                                <td style="text-align: right; padding: 0.75rem 0; color: var(--accent-cyan); font-weight: 700; font-size: 1.05rem;">Bs {{ detalle.subtotal }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Totales -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border); background: rgba(21, 30, 50, 0.5);">
+                <div style="max-width: 300px; margin-left: auto;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="color: var(--text-secondary);">Subtotal:</span>
+                        <span style="font-weight: 600;">Bs {{ pedido.total|floatformat:2 }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
+                        <span style="color: var(--text-secondary);">IVA (13%):</span>
+                        <span style="font-weight: 600;">Bs {{ pedido.total|mul:"0.13"|floatformat:2 }}</span>
+                    </div>
+                    <div style="height: 1px; background: var(--glass-border); margin-bottom: 0.75rem;"></div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 1.1rem; font-weight: 700;">TOTAL:</span>
+                        <span style="font-size: 1.5rem; font-weight: 700; color: var(--accent-cyan);">Bs {{ pedido.total|mul:"1.13"|floatformat:2 }}</span>
+                    </div>
+            </div>
+
+            <!-- Método de pago -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border;">
+                <div style="background: linear-gradient(90deg, rgba(34, 197, 94, 0.1), rgba(59, 130, 246, 0.1)); padding: 1rem; border-radius: var(--radius-lg); border: 1px solid var(--glass-border); display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-check-circle" style="font-size: 1.5rem; color: var(--success);"></i>
+                    <div>
+                        <p style="margin: 0; color: var(--text-muted); font-size: 0.8rem;">Método de Pago</p>
+                        <p style="margin: 0; font-weight: 700; font-size: 1.1rem;">
+                            {% if nota.metodo_pago == 'efectivo' %}
+                                <i class="fas fa-money-bill" style="color: var(--success); margin-right: 0.4rem;"></i>Efectivo
+                            {% elif nota.metodo_pago == 'qr' %}
+                                <i class="fas fa-qrcode" style="color: var(--info); margin-right: 0.4rem;"></i>QR / Transferencia
+                            {% elif nota.metodo_pago == 'tarjeta' %}
+                                <i class="fas fa-credit-card" style="color: var(--accent-fuchsia); margin-right: 0.4rem;"></i>Tarjeta
+                            {% else %}
+                                {{ nota.get_metodo_pago_display }}
+                            {% endif %}
+                        </p>
+                    </div>
+            </div>
+
+            <!-- Firmas -->
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+                    <div>
+                        <div style="border-top: 1px solid var(--glass-border); padding-top: 0.5rem;">
+                            <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0; font-weight: 600;">Firma Cliente</p>
+                        </div>
+                    <div>
+                        <div style="border-top: 1px solid var(--glass-border); padding-top: 0.5rem;">
+                            <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0; font-weight: 600;">Firma Vendedor</p>
+                        </div>
+                    <div>
+                        <div style="border-top: 1px solid var(--glass-border); padding-top: 0.5rem;">
+                            <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0; font-weight: 600;">Autorizado</p>
+                        </div>
+                </div>
+
+            <!-- Mensaje -->
+            <div style="padding: 1.5rem; text-align: center;">
+                <div style="background: linear-gradient(90deg, rgba(6, 182, 212, 0.08), rgba(217, 70, 239, 0.08)); padding: 1.25rem; border-radius: var(--radius-lg); border: 1px solid var(--glass-border); margin-bottom: 1rem;">
+                    <p style="margin: 0; font-weight: 600; color: var(--text-primary);">
+                        <i class="fas fa-heart" style="color: var(--danger); margin-right: 0.4rem;"></i>¡Gracias por su visita! Lo esperamos pronto.
+                    </p>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0;">
+                    Sistema de Gestión Cafetería v1.0 | Generado {{ "now"|date:"d/m/Y H:i:s" }}
+                </p>
+            </div>
+
+        <!-- Botones de acción -->
+        <div class="no-print" style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <button onclick="window.print()" class="btn btn-primary" style="flex: 1; min-width: 160px; justify-content: center;">
+                <i class="fas fa-print"></i> Imprimir Nota
+            </button>
+            <a href="{% url 'crear_pedido' %}" class="btn btn-secondary" style="flex: 1; min-width: 160px; justify-content: center;">
+                <i class="fas fa-plus-circle"></i> Nuevo Pedido
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline" style="flex: 1; min-width: 160px; justify-content: center;">
+                <i class="fas fa-home"></i> Volver al Inicio
+            </a>
+        </div>
+{% endblock %}

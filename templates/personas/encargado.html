@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Supervisor - Cafetería{% endblock %}
+
+{% block content %}
+    <div class="slide-in-up">
+        <!-- Encabezado -->
+        <div class="mb-6">
+            <h2 class="text-gradient" style="font-size: 1.75rem; margin-bottom: 0.25rem;">
+                <i class="fas fa-chart-line" style="color: var(--accent-cyan); margin-right: 0.5rem;"></i>Dashboard de Control
+            </h2>
+            <p style="color: var(--text-muted); margin: 0;">Monitorea el rendimiento y las ventas en tiempo real</p>
+        </div>
+
+        <!-- KPIs Principales -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+            <div class="card" style="border-top: 3px solid var(--success);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem;">Dinero Ganado Total</p>
+                        <p style="font-size: 2rem; font-weight: 700; color: var(--text-primary); margin: 0;">Bs {{ total_dinero|floatformat:2 }}</p>
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">Todos los tiempos</p>
+                    </div>
+                    <i class="fas fa-money-bill-wave" style="font-size: 2.5rem; color: var(--success); opacity: 0.25;"></i>
+                </div>
+            <div class="card" style="border-top: 3px solid var(--info);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem;">Total de Transacciones</p>
+                        <p style="font-size: 2rem; font-weight: 700; color: var(--text-primary); margin: 0;">{{ total_transacciones }}</p>
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">Ventas completadas</p>
+                    </div>
+                    <i class="fas fa-shopping-cart" style="font-size: 2.5rem; color: var(--info); opacity: 0.25;"></i>
+                </div>
+            <div class="card" style="border-top: 3px solid {% if cumple_meta %}var(--success){% else %}var(--warning){% endif %};">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem;">Meta Diaria (Bs {{ meta_diaria }})</p>
+                        <p style="font-size: 2rem; font-weight: 700; color: var(--text-primary); margin: 0;">Bs {{ total_hoy|floatformat:2 }}</p>
+                        <p style="color: {% if cumple_meta %}#4ade80{% else %}#fbbf24{% endif %}; font-size: 0.8rem; margin-top: 0.25rem; font-weight: 500;">
+                            {% if cumple_meta %}<i class="fas fa-check-circle"></i> Meta Cumplida{% else %}<i class="fas fa-exclamation-circle"></i> Meta no cumplida{% endif %}
+                        </p>
+                    </div>
+                    <i class="fas fa-bullseye" style="font-size: 2.5rem; color: {% if cumple_meta %}var(--success){% else %}var(--warning){% endif %}; opacity: 0.25;"></i>
+                </div>
+            <div class="card" style="border-top: 3px solid var(--accent-fuchsia);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem;">Ventas Hoy</p>
+                        <p style="font-size: 2rem; font-weight: 700; color: var(--text-primary); margin: 0;">{{ ventas_hoy_cantidad }}</p>
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 0.25rem;">Transacciones realizadas</p>
+                    </div>
+                    <i class="fas fa-calendar-day" style="font-size: 2.5rem; color: var(--accent-fuchsia); opacity: 0.25;"></i>
+                </div>
+        </div>
+
+        <!-- Barra de Progreso Meta Diaria -->
+        <div class="card mb-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 style="font-size: 1rem; margin: 0;">Progreso Meta Diaria</h3>
+                <span style="font-size: 1.5rem; font-weight: 700; color: var(--accent-cyan);">{{ porcentaje_meta }}%</span>
+            </div>
+            <div style="width: 100%; background: rgba(148,163,184,0.15); border-radius: 999px; height: 10px; overflow: hidden;">
+                <div style="height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-fuchsia)); width: {{ porcentaje_meta }}%; box-shadow: 0 0 15px rgba(6, 182, 212, 0.4); transition: width 0.8s ease;"></div>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.75rem; margin-bottom: 0;">
+                Bs {{ total_hoy|floatformat:2 }} de Bs {{ meta_diaria }} —
+                {% if cumple_meta %}
+                    <span style="color: var(--success); font-weight: 600;">¡Meta Cumplida! 🎉</span>
+                {% else %}
+                    <span style="color: var(--warning); font-weight: 600;">Faltan Bs {{ meta_diaria|add:"-"|add:total_hoy|floatformat:2 }}</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Gráficos -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="card">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem;">
+                    <i class="fas fa-chart-bar" style="color: var(--info); margin-right: 0.5rem;"></i>Ventas Últimos 7 Días
+                </h3>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="chartVentas"></canvas>
+                </div>
+            <div class="card">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem;">
+                    <i class="fas fa-credit-card" style="color: var(--success); margin-right: 0.5rem;"></i>Ventas por Método de Pago
+                </h3>
+                <div style="position: relative; height: 280px;">
+                    <canvas id="chartMetodos"></canvas>
+                </div>
+        </div>
+
+        <!-- Ranking de Vendedores -->
+        <div class="card mb-6">
+            <h3 style="font-size: 1rem; margin-bottom: 1.5rem;">
+                <i class="fas fa-trophy" style="color: var(--warning); margin-right: 0.5rem;"></i>Ranking de Vendedores
+            </h3>
+
+            {% if ranking_vendedores %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                    {% for vendedor in ranking_vendedores|slice:":3" %}
+                        {% if forloop.counter == 1 %}
+                            <div class="card" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05)); border: 1px solid rgba(245, 158, 11, 0.3); transform: scale(1.02);">
+                                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🥇</div>
+                                <p style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-primary);">{{ vendedor.empleado.nombre_empleado }}</p>
+                                <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem;">1er Lugar</p>
+                                <div style="display: grid; gap: 0.25rem; font-size: 0.85rem;">
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Total:</strong> Bs {{ vendedor.total|floatformat:2 }}</p>
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Ventas:</strong> {{ vendedor.cantidad }}</p>
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Promedio:</strong> Bs {{ vendedor.promedio|floatformat:2 }}</p>
+                                </div>
+                        {% elif forloop.counter == 2 %}
+                            <div class="card" style="background: linear-gradient(135deg, rgba(148, 163, 184, 0.15), rgba(148, 163, 184, 0.05)); border: 1px solid rgba(148, 163, 184, 0.3);">
+                                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🥈</div>
+                                <p style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-primary);">{{ vendedor.empleado.nombre_empleado }}</p>
+                                <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem;">2do Lugar</p>
+                                <div style="display: grid; gap: 0.25rem; font-size: 0.85rem;">
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Total:</strong> Bs {{ vendedor.total|floatformat:2 }}</p>
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Ventas:</strong> {{ vendedor.cantidad }}</p>
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Promedio:</strong> Bs {{ vendedor.promedio|floatformat:2 }}</p>
+                                </div>
+                        {% elif forloop.counter == 3 %}
+                            <div class="card" style="background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(249, 115, 22, 0.05)); border: 1px solid rgba(249, 115, 22, 0.3);">
+                                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🥉</div>
+                                <p style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-primary);">{{ vendedor.empleado.nombre_empleado }}</p>
+                                <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.5rem;">3er Lugar</p>
+                                <div style="display: grid; gap: 0.25rem; font-size: 0.85rem;">
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Total:</strong> Bs {{ vendedor.total|floatformat:2 }}</p>
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Ventas:</strong> {{ vendedor.cantidad }}</p>
+                                    <p style="margin: 0; color: var(--text-secondary);"><strong style="color: var(--text-primary);">Promedio:</strong> Bs {{ vendedor.promedio|floatformat:2 }}</p>
+                                </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                {% if ranking_vendedores|length > 3 %}
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Posición</th>
+                                    <th>Vendedor</th>
+                                    <th style="text-align: right;">Total Ventas</th>
+                                    <th style="text-align: center;">Cantidad</th>
+                                    <th style="text-align: right;">Promedio</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for vendedor in ranking_vendedores|slice:"3:" %}
+                                    <tr>
+                                        <td style="font-weight: 600;">#{{ forloop.counter|add:3 }}</td>
+                                        <td>{{ vendedor.empleado.nombre_empleado }}</td>
+                                        <td style="text-align: right; color: var(--accent-cyan); font-weight: 600;">Bs {{ vendedor.total|floatformat:2 }}</td>
+                                        <td style="text-align: center;">{{ vendedor.cantidad }}</td>
+                                        <td style="text-align: right;">Bs {{ vendedor.promedio|floatformat:2 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-8">
+                    <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem; display: block;"></i>
+                    <p style="color: var(--text-muted);">No hay datos de vendedores aún</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Todas las Ventas -->
+        <div class="card mb-6">
+            <h3 style="font-size: 1rem; margin-bottom: 1rem;">
+                <i class="fas fa-receipt" style="color: var(--success); margin-right: 0.5rem;"></i>Historial de Todas las Ventas
+            </h3>
+
+            {% if todas_las_ventas %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Nota #</th>
+                                <th>Pedido #</th>
+                                <th>Cliente</th>
+                                <th>Vendedor</th>
+                                <th>Fecha</th>
+                                <th style="text-align: right;">Total (Bs)</th>
+                                <th style="text-align: center;">Método Pago</th>
+                                <th style="text-align: center;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nota in todas_las_ventas %}
+                                <tr>
+                                    <td style="font-weight: 600;">#{{ nota.id_nota }}</td>
+                                    <td>#{{ nota.id_pedido.id_pedido }}</td>
+                                    <td>{{ nota.id_pedido.id_cliente.nombre }}</td>
+                                    <td>{{ nota.id_empleado.nombre_empleado }}</td>
+                                    <td style="color: var(--text-muted);">{{ nota.fecha|date:"d/m/Y" }}</td>
+                                    <td style="text-align: right; color: var(--accent-cyan); font-weight: 600;">{{ nota.total|floatformat:2 }}</td>
+                                    <td style="text-align: center;">
+                                        {% if nota.metodo_pago == 'efectivo' %}
+                                            <span class="badge badge-success"><i class="fas fa-money-bill-wave"></i> Efectivo</span>
+                                        {% elif nota.metodo_pago == 'qr' %}
+                                            <span class="badge badge-info"><i class="fas fa-qrcode"></i> QR</span>
+                                        {% elif nota.metodo_pago == 'tarjeta' %}
+                                            <span class="badge badge-fuchsia"><i class="fas fa-credit-card"></i> Tarjeta</span>
+                                        {% else %}
+                                            <span style="color: var(--text-muted);">{{ nota.metodo_pago }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <a href="{% url 'nota_venta' nota.id_pedido.id_pedido %}" class="btn btn-sm btn-outline" style="padding: 0.3rem 0.75rem;">
+                                            <i class="fas fa-eye"></i> Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem; display: block;"></i>
+                    <p style="color: var(--text-muted);">No hay ventas registradas aún</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Botones de Acción -->
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'dashboard' %}" class="btn btn-primary" style="flex: 1; min-width: 160px; justify-content: center;">
+                <i class="fas fa-arrow-left" style="margin-right: 0.5rem;"></i>Volver al Dashboard
+            </a>
+            <a href="{% url 'logout' %}" class="btn btn-danger" style="flex: 1; min-width: 160px; justify-content: center;">
+                <i class="fas fa-sign-out-alt" style="margin-right: 0.5rem;"></i>Cerrar Sesión
+            </a>
+        </div>
+
+    <script>
+        const ctxVentas = document.getElementById('chartVentas').getContext('2d');
+        new Chart(ctxVentas, {
+            type: 'line',
+            data: {
+                labels: {{ etiquetas_dias_json|safe }},
+                datasets: [{
+                    label: 'Ventas (Bs)',
+                    data: {{ datos_dias_json|safe }},
+                    borderColor: '#06b6d4',
+                    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#06b6d4',
+                    pointBorderColor: '#0f172a',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { color: '#94a3b8', font: { size: 12, weight: '600' } }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#64748b' },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: '#64748b',
+                            callback: function(value) { return 'Bs ' + value.toFixed(0); }
+                        },
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                    }
+                }
+            }
+        });
+
+        const ctxMetodos = document.getElementById('chartMetodos').getContext('2d');
+        new Chart(ctxMetodos, {
+            type: 'doughnut',
+            data: {
+                labels: ['Efectivo', 'QR', 'Tarjeta'],
+                datasets: [{
+                    data: {{ datos_metodos_json|safe }},
+                    backgroundColor: ['#22c55e', '#3b82f6', '#d946ef'],
+                    borderColor: '#151e32',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#94a3b8', font: { size: 12, weight: '600' }, padding: 15 }
+                    }
+                }
+            }
+        });
+    </script>
+{% endblock %}

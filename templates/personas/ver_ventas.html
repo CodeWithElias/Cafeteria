@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Ventas - Cafetería</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <i class="fas fa-mug-hot"></i>
+                <span class="text-gradient">Cafetería</span>
+            </div>
+            <div class="navbar-menu">
+                <span class="badge badge-info"><i class="fas fa-user"></i> {{ user_nombre }}</span>
+                <a href="{% url 'logout' %}" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Salir</a>
+            </div>
+    </nav>
+
+    <div class="slide-in-up" style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
+        <!-- Encabezado -->
+        <div class="card mb-6">
+            <div class="d-flex justify-content-between align-items-center" style="flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="margin-bottom: 0.25rem;">
+                        <i class="fas fa-receipt" style="color: var(--success); margin-right: 0.5rem;"></i>Mis Ventas
+                    </h2>
+                    <p style="color: var(--text-muted); margin: 0;">Historial de todas tus transacciones</p>
+                </div>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                </a>
+            </div>
+
+        <!-- Estadísticas -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+            <div class="card" style="border-top: 3px solid var(--info);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">Total de Ventas</p>
+                        <p style="font-size: 2rem; font-weight: 700; margin: 0;">{{ total_ventas }}</p>
+                    </div>
+                    <i class="fas fa-chart-bar" style="font-size: 2.5rem; color: var(--info); opacity: 0.25;"></i>
+                </div>
+            <div class="card" style="border-top: 3px solid var(--accent-cyan);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">Monto Total</p>
+                        <p style="font-size: 2rem; font-weight: 700; margin: 0;">Bs {{ total_monto|floatformat:2 }}</p>
+                    </div>
+                    <i class="fas fa-money-bill-wave" style="font-size: 2.5rem; color: var(--accent-cyan); opacity: 0.25;"></i>
+                </div>
+            <div class="card" style="border-top: 3px solid var(--accent-fuchsia);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">Vendedor</p>
+                        <p style="font-size: 1.1rem; font-weight: 600; margin: 0;">{{ empleado.nombre_empleado }}</p>
+                    </div>
+                    <i class="fas fa-user-tie" style="font-size: 2.5rem; color: var(--accent-fuchsia); opacity: 0.25;"></i>
+                </div>
+        </div>
+
+        <!-- Tabla de ventas -->
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <div style="padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--glass-border);">
+                <h3 style="margin: 0; font-size: 1rem;">
+                    <i class="fas fa-list" style="color: var(--accent-cyan); margin-right: 0.5rem;"></i>Detalles de Ventas
+                </h3>
+            </div>
+
+            {% if notas_venta %}
+                <div class="table-container" style="border: none; border-radius: 0;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Nota #</th>
+                                <th>Pedido #</th>
+                                <th>Cliente</th>
+                                <th style="text-align: center;">Fecha</th>
+                                <th style="text-align: right;">Total</th>
+                                <th style="text-align: center;">Método Pago</th>
+                                <th style="text-align: center;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nota in notas_venta %}
+                                <tr>
+                                    <td style="font-weight: 600;">#{{ nota.id_nota }}</td>
+                                    <td>#{{ nota.id_pedido.id_pedido }}</td>
+                                    <td>
+                                        <div style="font-weight: 600;">{{ nota.id_cliente.nombre }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);">CI/NIT: {{ nota.id_cliente.ci_o_nit }}</div>
+                                    </td>
+                                    <td style="text-align: center; color: var(--text-muted);">{{ nota.fecha|date:"d/m/Y" }}</td>
+                                    <td style="text-align: right; color: var(--accent-cyan); font-weight: 700; font-size: 1.05rem;">Bs {{ nota.total|floatformat:2 }}</td>
+                                    <td style="text-align: center;">
+                                        {% if nota.metodo_pago == 'efectivo' %}
+                                            <span class="badge badge-success"><i class="fas fa-money-bill"></i> Efectivo</span>
+                                        {% elif nota.metodo_pago == 'qr' %}
+                                            <span class="badge badge-info"><i class="fas fa-qrcode"></i> QR</span>
+                                        {% elif nota.metodo_pago == 'tarjeta' %}
+                                            <span class="badge badge-fuchsia"><i class="fas fa-credit-card"></i> Tarjeta</span>
+                                        {% else %}
+                                            <span class="badge">{{ nota.get_metodo_pago_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <a href="{% url 'nota_venta' nota.id_pedido.id_pedido %}" class="btn btn-sm btn-outline" title="Ver nota">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem; display: block;"></i>
+                    <p style="color: var(--text-muted); font-size: 1rem;">No hay ventas registradas aún.</p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">Crea un nuevo pedido para registrar tu primera venta.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Botones de acción -->
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <a href="{% url 'crear_pedido' %}" class="btn btn-primary" style="flex: 1; min-width: 160px; justify-content: center;">
+                <i class="fas fa-plus-circle"></i> Nuevo Pedido
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline" style="flex: 1; min-width: 160px; justify-content: center;">
+                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+            </a>
+        </div>
+
+    <footer style="background: var(--glass-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--glass-border); padding: 1.5rem 2rem; text-align: center; margin-top: 2rem;">
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.85rem;">
+            <i class="fas fa-copyright" style="margin-right: 0.25rem;"></i> 2026 Sistema de Gestión Cafetería. Todos los derechos reservados.
+        </p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cafetería - Sistema de Gestión{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="https://cdn-icons-png.flaticon.com/512/924/924514.png">
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <i class="fas fa-mug-hot"></i>
+                <span class="text-gradient">Cafetería</span>
+            </div>
+
+            <div class="navbar-menu">
+                {% if user.is_authenticated or request.session.user_email %}
+                    <a href="{% url 'dashboard' %}" class="navbar-link">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <a href="#" class="navbar-link">
+                        <i class="fas fa-bell"></i> Notificaciones
+                    </a>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="badge badge-info">
+                            <i class="fas fa-user"></i> {{ request.session.user_nombre|default:"Usuario" }}
+                        </span>
+                        <a href="{% url 'logout' %}" class="btn btn-outline btn-sm">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Ingresar
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Container principal -->
+    <div style="display: flex;">
+        <!-- Sidebar (solo si está autenticado) -->
+        {% if user.is_authenticated or request.session.user_email %}
+        <aside class="sidebar" id="sidebar">
+            <div style="padding: 0 0.75rem; margin-bottom: 1.5rem;">
+                <div class="card" style="padding: 1rem; text-align: center;">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-cyan), var(--accent-fuchsia)); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; box-shadow: 0 0 15px rgba(6, 182, 212, 0.3);">
+                        <i class="fas fa-user text-white text-lg"></i>
+                    </div>
+                    <p style="color: var(--text-primary); font-weight: 600; font-size: 0.9rem; margin: 0;">{{ request.session.user_nombre|default:"Usuario" }}</p>
+                    <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0.25rem 0 0;">{{ request.session.user_email|default:"" }}</p>
+                </div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="{% url 'dashboard' %}" class="sidebar-menu-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                {% if request.session.user_is_encargado %}
+                <li class="sidebar-menu-item">
+                    <a href="{% url 'encargado' %}" class="sidebar-menu-link">
+                        <i class="fas fa-warehouse"></i>
+                        <span>Inventario</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                <li class="sidebar-menu-item">
+                    <a href="{% url 'crear_pedido' %}" class="sidebar-menu-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Nuevo Pedido</span>
+                    </a>
+                </li>
+
+                <li class="sidebar-menu-item">
+                    <a href="{% url 'ver_ventas' %}" class="sidebar-menu-link">
+                        <i class="fas fa-receipt"></i>
+                        <span>Ventas</span>
+                    </a>
+                </li>
+
+                {% if request.session.user_is_admin %}
+                <li class="sidebar-menu-item">
+                    <a href="/admin/" class="sidebar-menu-link" target="_blank">
+                        <i class="fas fa-cog"></i>
+                        <span>Administración</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="{% url 'logout' %}" class="btn btn-danger" style="width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <!-- Contenido principal -->
+        <main style="flex: 1; padding: 2rem;">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer style="background: var(--glass-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--glass-border); padding: 1.5rem 2rem; text-align: center; margin-top: 2rem;">
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.85rem;">
+            <i class="fas fa-copyright" style="margin-right: 0.25rem;"></i> 2026 Sistema de Gestión Cafetería. Todos los derechos reservados.
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

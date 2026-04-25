@@ -1,0 +1,381 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Agregar Productos - Cafetería{% endblock %}
+
+{% block content %}
+    <div class="slide-in-up">
+        <!-- Encabezado -->
+        <div class="card mb-6">
+            <div class="d-flex justify-content-between align-items-center" style="flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="margin-bottom: 0.25rem;">
+                        <i class="fas fa-shopping-basket" style="color: var(--accent-cyan); margin-right: 0.5rem;"></i>Agregar Productos al Pedido
+                    </h2>
+                    <p style="color: var(--text-muted); margin: 0;">Pedido #{{ pedido.id_pedido }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Total del Pedido</div>
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--accent-cyan);">Bs {{ pedido.total }}</div>
+            </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+            {% if productos %}
+            <!-- Panel de productos -->
+            <div>
+                <!-- Formulario para agregar producto -->
+                <div class="card mb-6">
+                    <h3 style="margin-bottom: 1.25rem; font-size: 1.1rem;">
+                        <i class="fas fa-plus" style="color: var(--success); margin-right: 0.5rem;"></i>Agregar Producto
+                    </h3>
+
+                    <form id="formAgregarProducto">
+                        {% csrf_token %}
+
+                        <div style="margin-bottom: 1rem;">
+                            <label for="producto" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-secondary); font-size: 0.9rem;">
+                                <i class="fas fa-coffee" style="color: var(--accent-cyan); margin-right: 0.4rem;"></i>Producto
+                            </label>
+                            <select name="producto" id="producto" required class="form-control">
+                                <option value="">-- Selecciona un producto --</option>
+                                {% for producto in productos %}
+                                    <option value="{{ producto.id_producto }}">
+                                        {{ producto.nombre }} - Bs {{ producto.precio }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <label for="cantidad" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-secondary); font-size: 0.9rem;">
+                                <i class="fas fa-hashtag" style="color: var(--info); margin-right: 0.4rem;"></i>Cantidad
+                            </label>
+                            <input type="number" name="cantidad" id="cantidad" value="1" min="1" required class="form-control">
+                        </div>
+
+                        <div id="mensajeProducto" class="hidden" style="margin-bottom: 1rem;"></div>
+
+                        <button type="button" onclick="agregarProducto()" class="btn btn-primary" style="width: 100%;">
+                            <i class="fas fa-plus-circle"></i> Agregar al Pedido
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <!-- Lista de productos agregados -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 1.25rem 1.75rem; background: linear-gradient(90deg, rgba(6,182,212,0.1), rgba(217,70,239,0.1)); border-bottom: 1px solid var(--glass-border);">
+                    <h3 style="margin: 0; font-size: 1.1rem;">
+                        <i class="fas fa-list" style="color: var(--accent-cyan); margin-right: 0.5rem;"></i>Productos en el Pedido
+                    </h3>
+                    <p style="color: var(--text-muted); margin: 0.25rem 0 0; font-size: 0.85rem;">Total de productos: <strong id="totalProductos">{{ detalles|length }}</strong></p>
+                </div>
+
+                <div id="cuerpoTabla">
+                    {% if detalles %}
+                        <div class="table-container" style="border: none; border-radius: 0;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th style="text-align: right;">Precio</th>
+                                        <th style="text-align: center;">Cantidad</th>
+                                        <th style="text-align: right;">Subtotal</th>
+                                        <th style="text-align: center;">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for detalle in detalles %}
+                                        <tr data-detalle-id="{{ detalle.id_detalle }}">
+                                            <td>{{ detalle.id_producto.nombre }}</td>
+                                            <td style="text-align: right; font-weight: 600;">Bs {{ detalle.precio_unitario }}</td>
+                                            <td style="text-align: center; font-weight: 600;">{{ detalle.cantidad }}</td>
+                                            <td style="text-align: right; color: var(--accent-cyan); font-weight: 700;">Bs {{ detalle.subtotal }}</td>
+                                            <td style="text-align: center;">
+                                                <button type="button" onclick="eliminarDetalle({{ detalle.id_detalle }})" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.1rem;">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8">
+                            <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem; display: block;"></i>
+                            <p style="color: var(--text-muted); font-size: 1rem;">No hay productos agregados.</p>
+                            <p style="color: var(--text-muted); font-size: 0.85rem;">Agrega uno para continuar.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+            <!-- Resumen -->
+            <div class="card" style="border-left: 4px solid var(--accent-fuchsia);">
+                <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">
+                    <i class="fas fa-file-invoice" style="color: var(--accent-fuchsia); margin-right: 0.5rem;"></i>Resumen del Pedido
+                </h3>
+
+                <div style="display: grid; gap: 0.75rem; margin-bottom: 1.25rem;">
+                    <div class="d-flex justify-content-between">
+                        <span style="color: var(--text-muted);">Productos:</span>
+                        <span style="font-weight: 600;" id="cantidadProductos">{{ detalles|length }}</span>
+                    </div>
+                    <div style="height: 1px; background: var(--glass-border);"></div>
+                    <div class="d-flex justify-content-between">
+                        <span style="color: var(--text-muted);">Subtotal:</span>
+                        <span style="font-weight: 600;" id="subtotalPedido">Bs {{ pedido.total }}</span>
+                    </div>
+
+                <div style="background: linear-gradient(90deg, rgba(6,182,212,0.08), rgba(217,70,239,0.08)); padding: 1rem; border-radius: var(--radius-lg); margin-bottom: 1.25rem; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.25rem;">Total a Pagar</div>
+                    <div style="font-size: 1.75rem; font-weight: 700; color: var(--accent-cyan);" id="totalPedido">Bs {{ pedido.total }}</div>
+
+                <button type="button" id="btnFinalizar" onclick="abrirModalPago()" class="btn btn-primary" style="width: 100%; margin-bottom: 0.75rem;" disabled>
+                    <i class="fas fa-check-circle"></i> Finalizar Pedido
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline" style="width: 100%; text-align: center;">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+            </div>
+    </div>
+
+    <!-- Modal para seleccionar método de pago -->
+    <div id="modalPago" class="hidden" style="position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); backdrop-filter: blur(8px); z-index: 1050; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header" style="justify-content: center;">
+                <h3><i class="fas fa-credit-card" style="color: var(--accent-cyan);"></i> Método de Pago</h3>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Selecciona cómo deseas pagar</p>
+                <div style="display: grid; gap: 0.75rem; margin-bottom: 1.5rem;">
+                    <label style="display: flex; align-items: center; padding: 1rem; border: 1.5px solid var(--glass-border); border-radius: var(--radius-lg); cursor: pointer; transition: all 0.3s ease;">
+                        <input type="radio" name="metodo_pago" value="efectivo" checked style="margin-right: 0.75rem; accent-color: var(--accent-cyan);">
+                        <i class="fas fa-money-bill-wave" style="color: var(--success); margin-right: 0.75rem; font-size: 1.25rem;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 600;">Efectivo</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Pago en efectivo</div>
+                    </label>
+                    <label style="display: flex; align-items: center; padding: 1rem; border: 1.5px solid var(--glass-border); border-radius: var(--radius-lg); cursor: pointer; transition: all 0.3s ease;">
+                        <input type="radio" name="metodo_pago" value="qr" style="margin-right: 0.75rem; accent-color: var(--accent-cyan);">
+                        <i class="fas fa-qrcode" style="color: var(--info); margin-right: 0.75rem; font-size: 1.25rem;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 600;">QR</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Código QR / Transferencia</div>
+                    </label>
+                    <label style="display: flex; align-items: center; padding: 1rem; border: 1.5px solid var(--glass-border); border-radius: var(--radius-lg); cursor: pointer; transition: all 0.3s ease;">
+                        <input type="radio" name="metodo_pago" value="tarjeta" style="margin-right: 0.75rem; accent-color: var(--accent-cyan);">
+                        <i class="fas fa-credit-card" style="color: var(--accent-fuchsia); margin-right: 0.75rem; font-size: 1.25rem;"></i>
+                        <div style="text-align: left;">
+                            <div style="font-weight: 600;">Tarjeta</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">Pago con tarjeta</div>
+                    </label>
+                </div>
+            <div class="modal-footer">
+                <button type="button" onclick="cerrarModalPago()" class="btn btn-outline" style="flex: 1;">Cancelar</button>
+                <button type="button" onclick="finalizarConPago()" class="btn btn-primary" style="flex: 1;">
+                    <i class="fas fa-check"></i> Confirmar
+                </button>
+            </div>
+    </div>
+
+    <script>
+        const pedidoId = {{ pedido.id_pedido }};
+        const selectProducto = document.getElementById('producto');
+        const inputCantidad = document.getElementById('cantidad');
+        const mensajeDiv = document.getElementById('mensajeProducto');
+        const btnFinalizar = document.getElementById('btnFinalizar');
+
+        function formatearMoneda(valor) {
+            return 'Bs ' + parseFloat(valor).toFixed(2);
+        }
+
+        function actualizarResumen() {
+            try {
+                const cuerpoTabla = document.getElementById('cuerpoTabla');
+                if (!cuerpoTabla) return;
+                const filas = cuerpoTabla.querySelectorAll('tr[data-detalle-id]');
+                let totalProductos = filas.length;
+                let totalSum = 0;
+                filas.forEach(fila => {
+                    const subtotalText = fila.querySelector('td:nth-child(4)').textContent.replace('Bs ', '');
+                    totalSum += parseFloat(subtotalText);
+                });
+                document.getElementById('totalProductos').textContent = totalProductos;
+                document.getElementById('cantidadProductos').textContent = totalProductos;
+                document.getElementById('subtotalPedido').textContent = formatearMoneda(totalSum);
+                document.getElementById('totalPedido').textContent = formatearMoneda(totalSum);
+                if (btnFinalizar) btnFinalizar.disabled = totalProductos === 0;
+            } catch (error) {
+                console.error('Error actualizando resumen:', error);
+            }
+        }
+
+        function agregarProducto() {
+            const productoId = selectProducto.value;
+            const cantidad = parseInt(inputCantidad.value);
+            if (!productoId) { mostrarError('⚠️ Selecciona un producto'); return; }
+            if (isNaN(cantidad) || cantidad < 1) { mostrarError('⚠️ La cantidad debe ser mayor a 0'); return; }
+
+            const formData = new FormData();
+            formData.append('producto', productoId);
+            formData.append('cantidad', cantidad);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+            mensajeDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Agregando...';
+            mensajeDiv.style.cssText = 'background: rgba(59, 130, 246, 0.15); color: #60a5fa; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(59, 130, 246, 0.3);';
+            mensajeDiv.classList.remove('hidden');
+
+            fetch(`/pedido/${pedidoId}/detalle/`, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('HTTP error! status: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    agregarFilaTabla(data);
+                    selectProducto.value = '';
+                    inputCantidad.value = '1';
+                    mostrarExito('Producto "' + data.producto_nombre + '" agregado');
+                    actualizarResumen();
+                } else {
+                    mostrarError(data.error || 'Error desconocido');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarError('❌ Error al procesar la solicitud');
+            });
+        }
+
+        function agregarFilaTabla(data) {
+            const cuerpoTabla = document.getElementById('cuerpoTabla');
+            if (!cuerpoTabla) return;
+            let tabla = cuerpoTabla.querySelector('table');
+            if (!tabla) {
+                cuerpoTabla.innerHTML = `
+                    <div class="table-container" style="border: none; border-radius: 0;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th style="text-align: right;">Precio</th>
+                                    <th style="text-align: center;">Cantidad</th>
+                                    <th style="text-align: right;">Subtotal</th>
+                                    <th style="text-align: center;">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>`;
+                tabla = cuerpoTabla.querySelector('table');
+            }
+            const tbody = tabla.querySelector('tbody');
+            const fila = document.createElement('tr');
+            fila.setAttribute('data-detalle-id', data.detalle_id);
+            fila.innerHTML = `
+                <td>${data.producto_nombre}</td>
+                <td style="text-align: right; font-weight: 600;">${formatearMoneda(data.precio_unitario)}</td>
+                <td style="text-align: center; font-weight: 600;">${data.cantidad}</td>
+                <td style="text-align: right; color: var(--accent-cyan); font-weight: 700;">${formatearMoneda(data.subtotal)}</td>
+                <td style="text-align: center;">
+                    <button type="button" onclick="eliminarDetalle(${data.detalle_id})" style="background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.1rem;">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </td>`;
+            tbody.appendChild(fila);
+        }
+
+        function mostrarExito(mensaje) {
+            mensajeDiv.innerHTML = '<i class="fas fa-check-circle"></i> ' + mensaje;
+            mensajeDiv.style.cssText = 'background: rgba(34, 197, 94, 0.15); color: #4ade80; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(34, 197, 94, 0.3);';
+            mensajeDiv.classList.remove('hidden');
+            setTimeout(() => mensajeDiv.classList.add('hidden'), 4000);
+        }
+
+        function mostrarError(mensaje) {
+            mensajeDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + mensaje;
+            mensajeDiv.style.cssText = 'background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; border: 1px solid rgba(239, 68, 68, 0.3);';
+            mensajeDiv.classList.remove('hidden');
+        }
+
+        function eliminarDetalle(detalleId) {
+            if (!confirm('¿Eliminar este producto?')) return;
+            fetch(`/pedido/${pedidoId}/eliminar-detalle/${detalleId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('HTTP error! status: ' + response.status);
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    const fila = document.querySelector(`[data-detalle-id="${detalleId}"]`);
+                    if (fila) fila.remove();
+                    const filasRestantes = document.querySelectorAll('tr[data-detalle-id]');
+                    if (filasRestantes.length === 0) {
+                        document.getElementById('cuerpoTabla').innerHTML = `
+                            <div class="text-center py-8">
+                                <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem; display: block;"></i>
+                                <p style="color: var(--text-muted); font-size: 1rem;">No hay productos agregados.</p>
+                                <p style="color: var(--text-muted); font-size: 0.85rem;">Agrega uno para continuar.</p>
+                            </div>`;
+                    }
+                    actualizarResumen();
+                    mostrarExito('Producto eliminado');
+                } else {
+                    mostrarError('Error al eliminar');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                mostrarError('❌ Error al eliminar');
+            });
+        }
+
+        function abrirModalPago() {
+            const cantidadProductos = document.querySelectorAll('tr[data-detalle-id]').length;
+            if (cantidadProductos === 0) { mostrarError('⚠️ Agrega al menos un producto'); return; }
+            document.getElementById('modalPago').classList.remove('hidden');
+        }
+
+        function cerrarModalPago() {
+            document.getElementById('modalPago').classList.add('hidden');
+        }
+
+        function finalizarConPago() {
+            const metodoPago = document.querySelector('input[name="metodo_pago"]:checked').value;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/pedido/${pedidoId}/nota-venta/`;
+            const input = document.createElement('input');
+            input.type = 'hidden'; input.name = 'metodo_pago'; input.value = metodoPago;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden'; csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            form.appendChild(input); form.appendChild(csrfInput);
+            document.body.appendChild(form); form.submit();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (selectProducto) selectProducto.focus();
+            actualizarResumen();
+            if (inputCantidad) {
+                inputCantidad.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') agregarProducto();
+                });
+            }
+            document.getElementById('modalPago').addEventListener('click', function(e) {
+                if (e.target === this) cerrarModalPago();
+            });
+        });
+    </script>
+{% endblock %}
